@@ -1,0 +1,102 @@
+{
+    "id": "DF140A2A-37F2-4A33-A48C-D4F1DB53F3C8",
+    "integrationType": "Remote",
+    "configVersion": "1.0",
+    "configName": "Vizio",
+    "ignoreInvalidCertificates": true,
+    "authorization": "token",
+    "protocol": "https",
+    "port": 7345,
+    "name": "SWRemote",
+    "manufacturer": "vizio",
+    "url": "{0}://{1}:{2}",
+    "service": "urn:dial-multiscreen-org:device:dial:1", 
+    "ST": "urn:dial-multiscreen-org:device:dial:1",
+    "keyDown": "/key_command/",
+    "keyUp": "/key_command/",
+    "keyPress": "/key_command/",
+    "commandMethod": "",
+    "commandPayloadFormat": "json",
+    "commandTemplate": "{\"KEYLIST\": [{\"CODESET\": {0},\"CODE\": {1},\"ACTION\": \"{2}\"}]}",
+    "authentication": {
+      "type": "token",
+      "steps": [
+        {
+          "type": "http",
+          "action": "put",
+          "url": "{0}://{1}:{2}/pairing/start",
+          "payload": "{\"DEVICE_NAME\": \"SWRemote\",\"DEVICE_ID\": \"SWRemote-{3}\"}",
+          "responseHandling": {
+            "type": "json",
+            "eventIdentifier": {
+              "field": "STATUS.RESULT",
+              "value": "SUCCESS"
+            },
+            "tokenExtraction": {
+              "type": "jsonPath",
+              "path": "ITEM.PAIRING_REQ_TOKEN"
+            }
+          }
+        },
+        {
+          "type": "wait",
+          "timeout": 2000
+        },
+        {
+          "type": "http",
+          "action": "put",
+          "url": "{0}://{1}:{2}/pairing/pair",
+          "payload": "{\"DEVICE_ID\": \"SWRemote-{3}\",\"CHALLENGE_TYPE\": 1,\"RESPONSE_VALUE\": \"{4}\",\"PAIRING_REQ_TOKEN\": \"{5}\"}",
+          "responseHandling": {
+            "type": "json",
+            "eventIdentifier": {
+              "field": "STATUS.RESULT",
+              "value": "SUCCESS"
+            },
+            "tokenExtraction": {
+              "type": "jsonPath",
+              "path": "ITEM.AUTH_TOKEN"
+            }
+          }
+        }
+      ]
+    },
+    "keys": {
+      "PowerOn": "11,0",
+      "PowerOff": "11,0",
+      "Power": "11,0",
+      "VolumeUp": "5,1",
+      "VolumeDown": "5,0",
+      "ChannelUp": "8,1",
+      "ChannelDown": "8,0",
+      "Mute": "5,4",
+      "Up": "3,8",
+      "Down": "3,0",
+      "Left": "3,1",
+      "Right": "3,7",
+      "Ok": "3,2",
+      "Back": "4,0",
+      "Home": "4,3",
+      "Menu": "4,8",
+      "Input": "7,1"
+    },
+    "map": [
+      { "remote": "Power", "keys": ["Power"] },
+      { "remote": "PowerOn", "keys": ["PowerOn"] },
+      { "remote": "PowerOff", "keys": ["PowerOff"] },
+      { "remote": "VolumeUp", "keys": ["VolumeUp"] },
+      { "remote": "VolumeDown", "keys": ["VolumeDown"] },
+      { "remote": "ChannelUp", "keys": ["ChannelUp"] },
+      { "remote": "ChannelDown", "keys": ["ChannelDown"] },
+      { "remote": "Mute", "keys": ["Mute"] },
+      { "remote": "Up", "keys": ["Up"] },
+      { "remote": "Down", "keys": ["Down"] },
+      { "remote": "Left", "keys": ["Left"] },
+      { "remote": "Right", "keys": ["Right"] },
+      { "remote": "Ok", "keys": ["Ok"] },
+      { "remote": "Back", "keys": ["Back"] },
+      { "remote": "Home", "keys": ["Home"] },
+      { "remote": "Menu", "keys": ["Menu"] },
+      { "remote": "Source", "keys": ["Input"] }
+    ]
+}

@@ -1,0 +1,12 @@
+.flat-button {
+    width: 2.5rem;
+    height: 2.5rem;
+    background: none;
+    border: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 0.313rem 0 0.313rem;   
+    font-size: 2rem;
+    color: var(--ion-text-color);
+}

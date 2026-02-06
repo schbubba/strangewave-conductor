@@ -1,0 +1,30 @@
+.item-style {
+    color: white;
+}
+
+.thumbnail-img32 {
+    width: 32px;
+    height: 32px;
+    object-fit: cover; /* Ensures the image scales nicely */
+}
+
+.thumbnail-img64 {
+    width: 64px;
+    height: 64px;
+    object-fit: cover; /* Ensures the image scales nicely */
+}
+
+.thumbnail-img128 {
+    width: 128px;
+    height: 128px;
+    object-fit: cover; /* Ensures the image scales nicely */
+}
+
+/* .ion-list {
+    min-height: 100%;
+} */
+
+.item-selected {
+  --background: var(--ion-color-tertiary);
+  --color: var(--ion-color-tertiary-contrast)
+}

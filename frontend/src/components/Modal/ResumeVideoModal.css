@@ -1,0 +1,5 @@
+.thumbnail-img64 {
+    width: 64px;
+    height: 64px;
+    object-fit: cover; /* Ensures the image scales nicely */
+}

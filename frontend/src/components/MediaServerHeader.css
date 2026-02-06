@@ -1,0 +1,10 @@
+.back-button,
+.resume-button {
+  font-size: 0.9em;
+  --padding-start: 8px;
+  --padding-end: 8px;
+}
+
+.back-button {
+  color: var(--ion-color-primary);
+}

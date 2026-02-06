@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <!-- First row: 5 keys aligned with bottom -->
+  <rect x="2" y="6" width="3" height="3" rx="0.5" ry="0.5" fill="currentColor"/>
+  <rect x="6" y="6" width="3" height="3" rx="0.5" ry="0.5" fill="currentColor"/>
+  <rect x="10" y="6" width="3" height="3" rx="0.5" ry="0.5" fill="currentColor"/>
+  <rect x="14" y="6" width="3" height="3" rx="0.5" ry="0.5" fill="currentColor"/>
+  <rect x="18" y="6" width="3" height="3" rx="0.5" ry="0.5" fill="currentColor"/>
+  
+  <!-- Second row: 4 keys -->
+  <rect x="4" y="10" width="3" height="3" rx="0.5" ry="0.5" fill="currentColor"/>
+  <rect x="8" y="10" width="3" height="3" rx="0.5" ry="0.5" fill="currentColor"/>
+  <rect x="12" y="10" width="3" height="3" rx="0.5" ry="0.5" fill="currentColor"/>
+  <rect x="16" y="10" width="3" height="3" rx="0.5" ry="0.5" fill="currentColor"/>
+  
+  <!-- Third row: Space bar -->
+  <rect x="4" y="14" width="15" height="3" rx="0.5" ry="0.5" fill="currentColor"/>
+</svg>

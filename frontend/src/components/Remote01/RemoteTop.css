@@ -1,0 +1,169 @@
+.container-remote-top {
+    background-color: var(--ion-toolbar-background);
+    padding: 1rem;
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    grid-template-rows: auto auto auto;
+    gap: 1rem;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+}
+
+.button-power {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+    background: none;
+    border: none;
+    padding: 0;
+}
+
+.button-power ion-icon {
+    color: #ff0000;
+    font-size: 1.5rem;
+}
+
+.button-search,
+.button-close {
+    background: none;
+    border: none;
+    padding: 0.5rem;
+}
+
+.button-search {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    margin-right: 2rem;
+}
+
+.button-close {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+}
+
+.button-more-button,
+.button-more-colors-button,
+.button-colors {
+    grid-row: 2;
+}
+
+.button-more-button {
+    grid-column: 1;
+}
+
+.button-more-colors-button {
+    grid-column: 2;
+}
+
+.button-colors {
+    grid-column: 3;
+    position: relative;
+}
+
+.button-voice-control {
+    grid-column: 3;
+    grid-row: 3;
+    justify-self: end;
+}
+
+.dots,
+.dots-color {
+    display: flex;
+    justify-content: center;
+    margin-top: 0.25rem;
+}
+
+.dot {
+    width: 0.20rem;
+    height: 0.20rem;
+    border-radius: 50%;
+    background-color: #ffffff;
+    margin: 0 0.125rem;
+}
+
+.dot.red { background-color: #ff0000; }
+.dot.green { background-color: #00ff00; }
+.dot.cyan { background-color: #0000ff; } 
+.dot.yellow { background-color: #ffff00; }
+
+.container-remote-top {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    gap: 1rem;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+}
+
+.button-colors {
+    justify-self: end;
+}
+
+.button-colors .dots-color {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+.button-colors .dot {
+    position: absolute;
+    width: 0.25rem;
+    height: 0.25rem;
+    border-radius: 50%;
+}
+
+.button-colors .dot:nth-child(1) { /* Red */
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.button-colors .dot:nth-child(2) { /* Cyan */
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.button-colors .dot:nth-child(3) { /* Green */
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.button-colors .dot:nth-child(4) { /* Yellow */
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.button-voice-control ion-icon {
+    font-size: 1.5rem;
+}
+
+.button-voice-control ion-icon {
+    transition: color 0.3s ease;
+}
+
+.button-voice-commands {
+    grid-column: 3;
+    grid-row: 2;
+    justify-self: end;
+    background-color: transparent;
+    border: 0.063em solid var(--ion-color-primary);
+    border-radius: 1em;
+    padding: 0.5em 1em;
+    font-size: 0.875rem;
+    color: var(--ion-color-primary);
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.button-voice-commands:hover {
+    background-color: var(--ion-color-primary);
+    color: var(--ion-color-primary-contrast);
+}

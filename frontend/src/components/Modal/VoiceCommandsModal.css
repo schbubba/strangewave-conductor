@@ -1,0 +1,12 @@
+.nowrap-item {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  
+  .nowrap-item > * {
+    flex-shrink: 0;
+  }

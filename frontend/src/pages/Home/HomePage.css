@@ -1,0 +1,59 @@
+.device-card {
+  margin-bottom: 0.934rem;
+  width: 100%;
+  max-width: 300px; /* Adjust this value as needed */
+  background-color: var(--ion-toolbar-background);
+  color: var(--ion-text-color);
+}
+
+.device-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.device-icon {
+  font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+  color: var(--ion-color-primary);
+}
+
+ion-label {
+  font-size: 0.875rem;
+}
+
+.wave-icon {
+  height: 1em;
+  width: auto;
+  vertical-align: middle;
+  margin-left: 10px;
+}
+
+/* New styles for centering cards */
+ion-content {
+  --padding-start: 16px;
+  --padding-end: 16px;
+  --background: var(--ion-background-color);
+}
+
+.card-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 100%;
+  padding-top: 16px;
+}
+
+/* Ensure card content is left-aligned */
+ion-card-content {
+  width: 100%;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+/* Ensure IonCard uses the correct background color */
+ion-card {
+  --background: var(--ion-item-background);
+}

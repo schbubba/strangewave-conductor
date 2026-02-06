@@ -1,0 +1,44 @@
+.dark-theme { 
+    --round-button-background: 
+        linear-gradient(159deg, 
+        rgba(34,34,34,1) 20%, 
+        rgba(51,51,51,1) 67%, 
+        rgba(61,61,61,1) 90%);
+
+    --round-button-border-background: rgba(61,61,61,1);
+}
+
+.light-theme { 
+    --round-button-background: 
+        linear-gradient(159deg, 
+        rgba(228,228,228,1) 20%, 
+        rgba(245,245,245,1) 67%, 
+        rgba(255,255,255,1) 90%);
+    
+    --round-button-border-background: rgba(225,225,225,1);
+}
+
+.round-button {
+    width: 3rem;
+    height: 3rem;
+    font-size: 1.125rem;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    padding: 0;
+    margin: 0;
+    position: relative;
+    background: var(--round-button-background);
+    line-height: 0.75rem;
+    color: var(--ion-text-color);
+}
+
+.round-button-border {
+    display: inline-block;
+    padding: 0.0625rem;
+    border-radius: 50%;
+    background: var(--round-button-border-background); 
+}

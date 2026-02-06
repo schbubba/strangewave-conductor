@@ -1,0 +1,13 @@
+{
+  "name": "frontend",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "react-vite",
+  "serve": {
+    "ssl": true,
+    "sslCert": ".ionic/ssl/cert.pem",
+    "sslKey": ".ionic/ssl/key.pem",
+    "address": "localhost"
+  }
+}

@@ -1,0 +1,17 @@
+.remote-control {
+    height: 100%;
+    width: 100%;
+    max-width: 1170px;
+}
+
+.remote-section-top {
+    height: 20%;
+}
+
+.remote-section-middle {
+    height: 55%;
+}
+
+.remote-section-bottom {
+    height: 25%;
+}

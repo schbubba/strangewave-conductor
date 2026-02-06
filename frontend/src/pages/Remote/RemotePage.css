@@ -1,0 +1,38 @@
+.remote-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 97vh;
+    margin-top: 3vh;
+}
+
+.waiting-popover {
+    --width: 80%;
+    --max-width: 300px;
+    --height: auto;
+    --border-radius: 16px;
+  }
+  
+  .waiting-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px;
+    text-align: center;
+  }
+  
+  .waiting-content ion-spinner {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 16px;
+  }
+  
+  .waiting-label {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 8px;
+  }
+  
+  .waiting-message {
+    font-size: 14px;
+  }

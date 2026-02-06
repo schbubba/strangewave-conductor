@@ -1,0 +1,119 @@
+{
+  "id": "4A2C23C6-9CA1-4FC1-A0E3-72644B38F3C8",
+  "integrationType": "Remote",
+  "configVersion": "1.0",
+  "configName": "AppleTV",
+  "ignoreInvalidCertificates": true,
+  "authorization": "code",
+  "protocol": "ws",
+  "port": 8765,
+  "name": "SWRemote",
+  "manufacturer": "apple",
+  "url": "{0}://localhost:{1}",
+  "service": "urn:x-apple:servicebase:version:1",
+  "ST": "urn:x-apple:servicebase:version:1",
+  "keyPress": "key",
+  "keyDown": "key",
+  "keyUp": "key",
+  "commandMethod": "",
+  "commandPayloadFormat": "json",
+  "commandTemplate": "{\"cmd\": \"key\", \"data\": {\"key\": \"{1}\", \"taction\": \"{2}\"}}",
+  "authentication": {
+    "type": "code",
+    "steps": [
+      {
+        "type": "websocket",
+        "action": "send",
+        "payload": "{\"cmd\": \"scan\"}"
+      },
+      {
+        "type": "websocket",
+        "action": "listen",
+        "expectResponse": true,
+        "responseHandling": {
+          "type": "json",
+          "eventIdentifier": {
+            "field": "command",
+            "value": "scanResult"
+          },
+          "tokenExtraction": {
+            "type": "none",
+            "path": ""
+          }
+        }
+      },
+      {
+        "type": "websocket",
+        "action": "send",
+        "payload": "{\"cmd\": \"startPair\", \"data\": \"{0}\"}"
+      },
+      {
+        "type": "websocket",
+        "action": "send",
+        "payload": "{\"cmd\": \"finishPair\", \"data\": \"{0}\"}"
+      },
+      {
+        "type": "websocket",
+        "action": "listen",
+        "expectResponse": true,
+        "responseHandling": {
+          "type": "json",
+          "eventIdentifier": {
+            "field": "command",
+            "value": "pairCredentials"
+          },
+          "tokenExtraction": {
+            "type": "jsonPath",
+            "path": "data"
+          }
+        }
+      }
+    ],
+    "connect": {
+      "type": "websocket",
+      "payload": "{\"cmd\": \"connect\", \"data\": {\"identifier\": \"{0}\", \"credentials\": \"{1}\"}}",
+      "responseHandling": {
+        "type": "json",
+        "eventIdentifier": {
+          "field": "command",
+          "value": "connected"
+        },
+        "tokenExtraction": {
+          "type": "none",
+          "path": ""
+        }
+      }
+    }
+  },
+  "keys": {
+    "Up": "up",
+    "Down": "down",
+    "Left": "left",
+    "Right": "right",
+    "Select": "select",
+    "Menu": "menu",
+    "Home": "home",
+    "Play": "play_pause",
+    "Pause": "play_pause",
+    "TopMenu": "top_menu",
+    "VolumeUp": "volume_up",
+    "VolumeDown": "volume_down",
+    "SkipForward": "skip_forward",
+    "SkipBackward": "skip_backward"
+  },
+  "map": [
+    { "remote": "Up", "keys": ["Up"] },
+    { "remote": "Down", "keys": ["Down"] },
+    { "remote": "Left", "keys": ["Left"] },
+    { "remote": "Right", "keys": ["Right"] },
+    { "remote": "Ok", "keys": ["Select"] },
+    { "remote": "Back", "keys": ["Menu"] },
+    { "remote": "Home", "keys": ["Home"] },
+    { "remote": "Play", "keys": ["Play"] },
+    { "remote": "Pause", "keys": ["Pause"] },
+    { "remote": "VolumeUp", "keys": ["VolumeUp"] },
+    { "remote": "VolumeDown", "keys": ["VolumeDown"] },
+    { "remote": "FastForward", "keys": ["SkipForward"] },
+    { "remote": "Rewind", "keys": ["SkipBackward"] }
+  ]
+}

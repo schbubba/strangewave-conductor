@@ -1,0 +1,11 @@
+.container-remote-bottom {
+    margin: 0 0 1rpm 0;
+}
+
+.app-icon {
+    width: 3rem !important;
+    height: 3rem !important;
+    margin: 0.5rem !important;
+    cursor: pointer !important;
+    border-radius: 10px !important;
+}

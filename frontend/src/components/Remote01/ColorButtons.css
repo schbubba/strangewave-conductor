@@ -1,0 +1,31 @@
+.container-color-buttons {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+}
+
+.button-color {
+    width: 1.875rem;
+    height: 1.875rem;
+    margin: 0 1.563rem 0 1.563rem;
+    font-weight: bold;
+    border-radius: 50%;
+    color: var(--ion-text-color);
+}
+
+.red {
+    background-color: #e74c3c;
+}
+
+.green {
+    background-color: #2ecc71;
+}
+
+.yellow {
+    background-color: #f1c40f;
+}
+
+.cyan {
+    background-color: #3498db;
+}

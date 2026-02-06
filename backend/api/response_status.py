@@ -1,0 +1,12 @@
+from enum import Enum
+
+
+class Status(Enum):
+    SUCCESS = 200
+    BAD_REQUEST = 400
+    UNAUTHORIZED = 401
+    FORBIDDEN = 403
+    NOT_FOUND = 404
+    CONFLICT = 409
+    SERVICE_UNAVAILABLE = 503
+    INTERNAL_SERVER_ERROR = 500

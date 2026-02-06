@@ -1,0 +1,7 @@
+.div-device {
+    background-color: var(--ion-toolbar-background);
+    color: var(--ion-text-color);
+    margin-bottom: 2rem;
+    padding: 25px;
+    border-radius: 10%;
+}

@@ -1,0 +1,37 @@
+# StrangeWave Hub - Python Dependencies
+
+# Custom packages from GitHub
+api_dto @ git+https://github.com/schbubba/api_dto.git
+async_api_client @ git+https://github.com/schbubba/async_api_client.git
+json_upnp_proxy @ git+https://github.com/schbubba/json_upnp_proxy.git
+simple_orm @ git+https://github.com/schbubba/simple_orm.git
+pocket_ping @ git+https://github.com/schbubba/pocket_ping.git
+async_ssdp @ git+https://github.com/schbubba/async_ssdp.git
+
+
+# Web/Network packages
+aiohttp
+aiohttp_cors
+aiosqlite
+aiofiles
+websockets
+requests
+urllib3
+
+# Data processing
+lxml
+PyYAML
+jsonpath_ng
+dacite
+multidict
+
+# Utilities
+pathvalidate
+fuzzywuzzy
+rapidfuzz
+pluralizer
+pick
+pyperclip
+singleton_decorator
+ffmpeg-python
+python-Levenshtein

@@ -1,0 +1,74 @@
+{
+  "id": "6C4EBF74-0F9C-4671-9BD2-3BA4D60CDBF1",
+  "integrationType": "Remote",
+  "configVersion": "1.0",
+  "configName": "Hisense",
+  "ignoreInvalidCertificates": true,
+  "authorization": "code",
+  "protocol": "wss",
+  "port": 36669,
+  "name": "SWRemote",
+  "manufacturer": "hisense",
+  "url": "{0}://{1}:{2}",
+  "service": "urn:dial-multiscreen-org:device:dial:1", 
+  "ST": "urn:dial-multiscreen-org:device:dial:1",
+  "keyPress": "send_key_{0}",
+  "keyDown": "send_key_{0}",
+  "keyUp": "send_key_{0}",
+  "commandMethod": "",
+  "commandPayloadFormat": "method",
+  "commandTemplate": "{0}",
+  "authentication": {
+    "type": "code",
+    "steps": [
+      {
+        "type": "websocket",
+        "action": "send",
+        "payload": "start_authorization"
+      },
+      {
+        "type": "wait",
+        "timeout": 30000
+      },
+      {
+        "type": "websocket",
+        "action": "send",
+        "payload": "send_authorization_code:{0}"
+      }
+    ]
+  },
+  "keys": {
+    "Power": "power",
+    "VolumeUp": "volume_up",
+    "VolumeDown": "volume_down",
+    "ChannelUp": "channel_up",
+    "ChannelDown": "channel_down",
+    "Mute": "mute",
+    "Up": "up",
+    "Down": "down",
+    "Left": "left",
+    "Right": "right",
+    "Ok": "ok",
+    "Back": "back",
+    "Home": "home",
+    "Menu": "menu",
+    "Source": "source_0"
+  },
+  "map": [
+    { "remote": "Power", "keys": ["Power"] },
+    { "remote": "VolumeUp", "keys": ["VolumeUp"] },
+    { "remote": "VolumeDown", "keys": ["VolumeDown"] },
+    { "remote": "ChannelUp", "keys": ["ChannelUp"] },
+    { "remote": "ChannelDown", "keys": ["ChannelDown"] },
+    { "remote": "Mute", "keys": ["Mute"] },
+    { "remote": "Up", "keys": ["Up"] },
+    { "remote": "Down", "keys": ["Down"] },
+    { "remote": "Left", "keys": ["Left"] },
+    { "remote": "Right", "keys": ["Right"] },
+    { "remote": "Ok", "keys": ["Ok"] },
+    { "remote": "Back", "keys": ["Back"] },
+    { "remote": "Home", "keys": ["Home"] },
+    { "remote": "Menu", "keys": ["Menu"] },
+    { "remote": "Source", "keys": ["Source"] }
+  ]
+}

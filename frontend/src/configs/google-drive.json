@@ -1,0 +1,89 @@
+{
+  "id": "D02369E9-8515-4207-9EF3-339D5FC9BE44",
+  "integrationType": "Cloud",
+  "configVersion": "1.0",
+  "configName": "Google Drive",
+  "ignoreInvalidCertificates": false,
+  "authorization": "oauth2",
+  "protocol": "https",
+  "port": 443,
+  "name": "Google Drive",
+  "manufacturer": "Google",
+  "url": "https://www.googleapis.com",
+  "service": "urn:googleapis-com:servicebase:version:1",
+  "ST": "urn:googleapis-com:servicebase:version:1",
+  "keyPress": "",
+  "keyDown": "",
+  "keyUp": "",
+  "commandMethod": "",
+  "commandPayloadFormat": "",
+  "commandTemplate": "",
+  "location": "https://www.googleapis.com",
+  "authentication": {
+    "type": "oauth2",
+    "steps": [
+      {
+        "type": "oauth2",
+        "action": "authenticate",
+        "options": {
+          "authorizationBaseUrl": "https://accounts.google.com/o/oauth2/auth",
+          "accessTokenEndpoint": "https://www.googleapis.com/oauth2/v4/token",
+          "scope": "openid email profile https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.readonly",
+          "resourceUrl": "https://www.googleapis.com/userinfo/v2/me",
+          "logsEnabled": true,
+          "web": {
+            "appId": "VITE_GOOGLE_DRIVE_OAUTH_CLIENT_ID_WEB",
+            "responseType": "code",
+            "redirectUrl": "http://localhost:8100",
+            "windowOptions": "height=600,left=0,top=0"
+          },
+          "android": {
+            "appId": "VITE_GOOGLE_DRIVE_OAUTH_CLIENT_ID_ANDROID",
+            "responseType": "code",
+            "redirectUrl": "com.stragewave.apps.media:/"
+          },
+          "ios": {
+            "appId": "VITE_GOOGLE_DRIVE_OAUTH_CLIENT_ID_ISO",
+            "responseType": "code",
+            "redirectUrl": "com.stragewave.apps.media:/"
+          }
+        }
+      }
+    ]
+  },
+  "browseRequest": {
+    "headers": {
+      "Authorization": "Bearer {TOKEN}",
+      "Content-Type": "application/json"
+    },
+    "browseFlag": "BrowseDirectChildren",
+    "soapAction": "",
+    "method": "GET",
+    "commandPayloadFormat": "JSON",
+    "template": "{0}/drive/v3/files?orderBy=name&fields=files(id%2C+name%2C+mimeType%2C+parents%2C+webContentLink%2C+thumbnailLink)&pageSize=500&q=%27me%27+in+owners"
+  },
+  "responseParser": {
+    "type": "json",
+    "usesFlatFileSystem": true,
+    "resultPath": "files",
+    "itemPath": "",
+    "containerPath": "",
+    "fields": {
+      "id": "id",
+      "parentId": "parents",
+      "title": "name",
+      "class": "mimeType",
+      "album": "",
+      "artist": "",
+      "albumArtURI": "thumbnailLink",
+      "res": "webContentLink"
+    },
+    "thumbnailProtocolInfo": ["https"],
+    "mediaProtocolInfo": ["https"],
+    "isDirectoryValue": "application/vnd.google-apps.folder",
+    "urlTemplate": "https://www.googleapis.com/drive/v3/files/{id}?alt=media",
+    "rootFolderId": "root"
+  },
+  "keys": {},
+  "map": []
+}
