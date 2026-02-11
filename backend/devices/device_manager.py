@@ -173,7 +173,7 @@ class DeviceManager:
             matched_id = max(scores, key=scores.get)
             params = [ matched_id ]
 
-        if not service.connected:
+        if service and not service.connected:
             await service.connect()
 
         if name == "send_key":
@@ -212,6 +212,7 @@ class DeviceManager:
         return f"  - {annotation_line}"
 
     async def send_key(self, service, **params):
+        print(f"SERVICE: {service}")
         interface: Interface = service.interface
         key_mapping = interface.key_mappings
 

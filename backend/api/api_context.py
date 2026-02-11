@@ -43,6 +43,7 @@ class ApiContext(BaseService):
         self.enable_intent = self.env.ENABLE_INTENT
         self.enable_media = self.env.ENABLE_MEDIA
         self.enable_sse = self.env.ENABLE_SSE
+        self.enable_gpu = self.env.ENABLE_GPU
 
         self.model_name1 = self.env.MODEL_NAME1
         self.model_merged_path1 = self.env.MODEL_MERGED_PATH1

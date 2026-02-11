@@ -38,8 +38,9 @@ const RemotePage: React.FC = () => {
   const router = useIonRouter();
   const { vibrate } = useHaptic({ hapticDuration: 100 });  
   const { deviceUUID } = useParams<{ deviceUUID: string, directoryId: string }>()
-  const { subscribe } = useSSE();
+  
   const { clientId } = useClient()
+  const { subscribe } = useSSE(clientId);
   const { sendKey } = useApi()
     const {
           appState,

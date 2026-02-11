@@ -198,6 +198,10 @@ class Item(BaseDTO):
         return next((r.size for r in self.res if r.is_media), 0)
 
     @property
+    def duration(self):
+        return self._parse_timestamp_to_seconds(next((r.duration for r in self.res if r.is_media), "00:05:00"))
+
+    @property
     def content_type(self):
         return next((r.content_type for r in self.res if r.is_media), None)
     
@@ -212,6 +216,27 @@ class Item(BaseDTO):
     @property
     def audio_codec(self):
         return next((r.audio_codec for r in self.res if r.is_media), None)
+    
+    def _parse_timestamp_to_seconds(self, timestamp: str) -> float:
+        """
+        Convert a timestamp string 'HH:MM:SS.mmm' to total seconds.
+        Examples:
+            '1:05:47.307' -> 3947.307
+            '00:12:34.123' -> 754.123
+        """
+        parts = timestamp.split(":")
+        if len(parts) != 3:
+            raise ValueError(f"Invalid timestamp format: {timestamp}")
+
+        hours = int(parts[0])
+        minutes = int(parts[1])
+
+        # seconds may have fractional part
+        seconds = float(parts[2])
+
+        total_seconds = hours * 3600 + minutes * 60 + seconds
+        return total_seconds
+
 
 
 @api_dto

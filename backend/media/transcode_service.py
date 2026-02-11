@@ -1,8 +1,8 @@
-import os
 from pathlib import Path
+import ffmpeg
 from backend.api.api_context import ApiContext
 from backend.base_service import BaseService
-import ffmpeg
+
 
 class TranscodingService(BaseService):
 
@@ -10,40 +10,59 @@ class TranscodingService(BaseService):
         super().__init__(context)
         self.command = context.ffmpeg_path
 
-    def transcode(self, src_path: Path, dst_path: Path) -> bool:
-        """Transcode a video file synchronously. Returns True on success."""
-        
-        # Check if already transcoded
-        if dst_path.exists():
+    def transcode(self, src_path: Path, dst_path: Path, is_final: bool = False, overwrite: bool=False) -> bool:
+        if dst_path.exists() and not overwrite:
             print(f"Already transcoded: {dst_path}")
             return True
-        
+
         print(f"Transcoding: {src_path} -> {dst_path}")
-        
-        try:
-            (
-                ffmpeg
-                .input(str(src_path))
-                .output(
-                    str(dst_path), 
-                    movflags='faststart', 
-                    vcodec='copy', 
-                    acodec='copy'
+
+        if not is_final:
+            try:
+                (
+                    ffmpeg
+                    .input(str(src_path))
+                    .output(
+                        str(dst_path),
+                        movflags="faststart",
+                        vcodec="copy",
+                        acodec="copy"
+                    )
+                    .run(cmd=self.command, overwrite_output=True)
                 )
-                .run(cmd=self.command, overwrite_output=True)
-            )
-            print("Transcode completed successfully")
-            return True
-            
-        except ffmpeg.Error as e:
-            print("Transcode failed:")
-            if e.stderr:
-                print(e.stderr.decode(errors="ignore"))
-            # Clean up partial file
-            if dst_path.exists():
+                print("Transcode complete")
+                return True
+
+            except ffmpeg.Error as e:
+                print("Transcode failed")
+                if e.stderr:
+                    print(e.stderr.decode(errors="ignore"))
                 dst_path.unlink(missing_ok=True)
-            return False
+                return False
+        else:
+            try:
+                (
+                    ffmpeg
+                    .input(str(src_path))
+                    .output(
+                        str(dst_path),
+                        movflags="faststart",
+                        vcodec="copy",
+                        acodec="copy",
+                    )
+                    .run(cmd=self.command, overwrite_output=True)
+                )
+                print("Transcode complete")
+                return True
+
+            except ffmpeg.Error as e:
+                print("Transcode failed")
+                if e.stderr:
+                    print(e.stderr.decode(errors="ignore"))
+                dst_path.unlink(missing_ok=True)
+                return False
             
-        except FileNotFoundError:
-            print("FFmpeg executable not found")
-            return False
+    def _format_duration(self, seconds):
+        hours, remainder = divmod(int(seconds), 3600)
+        minutes, seconds = divmod(remainder, 60)
+        return f"{hours:02}:{minutes:02}:{seconds:02}"

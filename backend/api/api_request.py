@@ -26,6 +26,30 @@ class ApiRequest:
                     self._intent = self._json_data.get("intent", None)
             except Exception:
                 self._app_state = self.client.app_state if self.client and self.client.app_state else self._get_new_app_state()
+    
+    @property
+    def version(self):
+        return self.request.version
+    
+    @property
+    def keep_alive(self):
+        return self.request.keep_alive
+
+    @property
+    def _prepare_hook(self):
+        return self.request._prepare_hook
+
+    @property
+    def _payload_writer(self):
+        return self.request._payload_writer
+
+    @property
+    def method(self):
+        return self.request.method
+
+    @property
+    def query(self):
+        return self.request.query
 
     @property
     def json_data(self):
@@ -71,6 +95,25 @@ class ApiRequest:
     @property
     def intent(self) -> Optional[str]:
         return self._intent
+
+    @property
+    def has_range(self) -> bool:
+        return "Range" in self.headers.keys()
+    
+    @property
+    def media_id(self) -> Optional[str]:
+        return self.request.match_info.get('media_id', None)
+    
+    @property
+    def range(self) -> Optional['range']:
+        range_string = self.headers.get('Range')
+        bytes_parts = range_string.split('=')
+        range_parts = bytes_parts[1].split('-')
+        start_string = range_parts[0]
+        stop_string = range_parts[1]
+        start = int(start_string, 0)
+        stop = int(stop_string, 0)
+        return range(start, stop)
 
     def _get_client_id(self) -> Optional[str]:
         data = f"{self.remote}_{self.user_agent}"

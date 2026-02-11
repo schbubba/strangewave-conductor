@@ -19,8 +19,11 @@ class BaseApi(BaseService):
         self.runner = None
         self.service_types = []
 
+
     async def initialize(self):
         self.app = web.Application()
+
+        self.services.append(self.context)
 
         for t in self.service_types:
             self.services.append(t(self.context, self.app))
@@ -57,8 +60,11 @@ class BaseApi(BaseService):
             except ssl.SSLError as e:
                 self.logger.exception(f"SSL error loading files: {e}")
                 exit()
+            self.site = web.TCPSite(self.runner, "0.0.0.0", self.context.api_port, ssl_context=ssl_context)
+        else:
+            print("NOT USING CERTS")
+            self.site = web.TCPSite(self.runner, "0.0.0.0", self.context.api_port)
 
-        self.site = web.TCPSite(self.runner, "0.0.0.0", self.context.api_port, ssl_context=ssl_context)
 
         await self.site.start()
         self.logger.info("API server started")

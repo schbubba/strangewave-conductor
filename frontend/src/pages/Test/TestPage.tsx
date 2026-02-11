@@ -1,29 +1,67 @@
-import React, { useState } from 'react';
-import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar, IonButton, IonList, IonItem, IonLabel, IonText, IonIcon } from "@ionic/react";
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  IonContent,
+  IonHeader,
+  IonModal,
+  IonPage,
+  IonTitle,
+  IonToolbar
+} from '@ionic/react';
 
-import unseSpeechToText from '../../hooks/useSpeechToText';
-import { Browser } from "@capacitor/browser"
+import { useClient } from '../../domains/ClientContext';
+import useSSE from '../../hooks/useSSE';
+import RoundProgress from '../../components/RoundProgress/RoundProgress';
 
 const TestPage: React.FC = () => {
-    const [voiceText, setVoiceText] = useState<string>('');
-    const url = "https://www.samsung.com/us/tvs/smart-tv/samsung-tv-apps/"
+    const [percentage, setPercentage] = useState('0');
+    const [label] = useState('Preparing video');
+    const { clientId } = useClient()
+    const { subscribe } = useSSE(clientId)
 
-    const handle_click = async () => {
-        Browser.open({ url: url })
-    } 
+    const onMessage = useCallback((message: any) => {
+    if (
+        message?.type === 'intent' &&
+        message?.action === 'download_progress' &&
+        message?.data?.itemId === 'test'
+    ) {
+        const raw = Number(message.data.progress);
 
-    return (
-        <IonPage>
-            <IonHeader>
-                <IonToolbar>
-                    <IonTitle>Speach to Text Test</IonTitle>
-                </IonToolbar>
-            </IonHeader>
-            <IonContent>
-                <IonButton onClick={() => { handle_click() }}>Open URL</IonButton>
-            </IonContent>
-        </IonPage>
-    );
-}
+        if (!Number.isNaN(raw)) {
+        const normalized =
+            raw <= 1 ? Math.round(raw * 100) : Math.round(raw);
+
+        setPercentage(normalized.toString());
+        }
+    }
+    }, []);
+
+    useEffect(() => {
+        const unsubscribe = subscribe(onMessage, { actions: ['download_progress'] });
+        return () => {
+        if (unsubscribe) {
+            unsubscribe();
+        }
+        };
+    }, [clientId]);
+
+  return (
+    <IonPage>
+      <IonHeader>
+        <IonToolbar>
+          <IonTitle>Test Progress</IonTitle>
+        </IonToolbar>
+      </IonHeader>
+
+      <IonContent className="ion-padding">
+        <div className="round-progress-container">
+          <RoundProgress
+            progressPercentage={percentage}
+            label={label}
+          />
+        </div>
+      </IonContent>
+    </IonPage>
+  );
+};
 
 export default TestPage;

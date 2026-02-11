@@ -105,24 +105,3 @@ export function getIconUrls(device: Device | null): string[] {
     .filter((url): url is string => url !== null);
 }
 
-// Example usage with fetch:
-/*
-async function fetchDevice(): Promise<Device> {
-  const response = await fetch('http://your-api/device');
-  const data: Device = await response.json();
-  return data;
-}
-
-// Usage
-const device = await fetchDevice();
-console.log(device.friendly_name); // "65inch Samsung"
-console.log(device.model_name);    // "UN65CU7000FXZA"
-
-// Get all service types
-const serviceTypes = getServiceTypes(device);
-console.log(serviceTypes); // ["urn:schemas-upnp-org:service:RenderingControl:1", ...]
-
-// Get all icon URLs
-const icons = getIconUrls(device);
-console.log(icons); // ["/icon_SML.jpg", "/icon_LRG.jpg", ...]
-*/

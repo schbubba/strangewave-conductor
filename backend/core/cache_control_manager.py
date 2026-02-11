@@ -71,8 +71,8 @@ class CacheControlManager(BaseService):
         cache_control = message.get_cache_control() or 1800
         uuid = await self._get_uuid_from_udn(udn)
 
-        if not await self._should_cache(udn):
-            return
+        # if not await self._should_cache(udn):
+        #     return
 
         async with self._device_locks[udn]:
             if udn:
@@ -87,6 +87,16 @@ class CacheControlManager(BaseService):
                         await self._check_for_interfaces(device)
 
                         await device.save()
+                        import backend.dto.device_description as dd
+                        description = dd.DeviceDescription.from_xml(xml)
+                        path = os.path.join(self.context.cache_dir, f"{description.device.uuid}")
+                        # await description.save_json_file(path, indent=2)
+                        with open(f"{path}.xml", 'w', encoding='utf-8') as file:
+                            file.write(xml)
+                        
+                        await message.save_txt_file(f"{path}.txt")
+
+
 
     async def _file_exists(self, path) -> bool:
         return os.path.exists(path)

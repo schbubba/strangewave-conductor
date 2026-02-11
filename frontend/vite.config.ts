@@ -9,11 +9,7 @@ import fs from 'fs';
 export default defineConfig({
   server: {
     host: true,
-    port: 8100,
-    https: {
-      key: fs.readFileSync('./.ionic/ssl/api.privkey.pem'),
-      cert: fs.readFileSync('./.ionic/ssl/api.cert.pem'),
-    }
+    port: 8100
   },
   plugins: [
     react(),

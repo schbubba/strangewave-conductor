@@ -22,8 +22,8 @@ const HomePage: React.FC = () => {
   const newDeviceNameRef = useRef<HTMLIonInputElement>(null);
   const isDarkMode = useDarkMode();
   const router = useIonRouter();
-  const { subscribe } = useSSE();
   const { clientId } = useClient()
+  const { subscribe } = useSSE(clientId);
   const {
         appState,
         getAppState,

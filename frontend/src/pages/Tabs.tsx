@@ -13,8 +13,8 @@ import { useClient } from '../domains/ClientContext';
 const Tabs: React.FC = () => {
   const isDarkMode = useDarkMode();
   const router = useIonRouter()
-  const { subscribe } = useSSE();
   const { clientId } = useClient()
+  const { subscribe } = useSSE(clientId);
 
   const onMessage = useCallback((message: any) => {
     if (message.type === "intent") {

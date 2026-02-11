@@ -31,34 +31,26 @@ import './App.css';
 import RemotePage from './pages/Remote/RemotePage';
 import MediaPage from './pages/Media/MediaPage';
 import GoogleAuthPage from './pages/GoogleAuthPage';
-import { ClientContext } from './domains/ClientContext';
+import { ClientContext, useClient } from './domains/ClientContext';
 import { useApi } from './hooks/useApi';
 
 setupIonicReact();
 
 const App: React.FC = () => {
   const isDarkMode = useDarkMode();
-  const [clientId, setClientId] = useState<string | null>(null);
-  const { handshake, logError } = useApi()
+  const { logError } = useApi()
+  const [clientId, setClientId] = useState<string | null>(null)
 
-  useEffect(() => {
-    const init = async () => {
-      let client_id = await handshake()
-      setClientId(client_id)
-      console.log(`Handshake: ${client_id}`)
-    };
-    
-    init();
-  }, [clientId]);
+  window.onerror = function(message, source, lineno, colno, error) {
+    logError(message, source, lineno, colno, error)
+  };
 
-  // window.onerror = function(message, source, lineno, colno, error) {
-  //   logError(message, source, lineno, colno, error)
-  // };
+  window.addEventListener('unhandledrejection', (event) => {
+    logError(undefined, undefined, undefined, undefined, event)
+  })
 
-  // window.addEventListener('unhandledrejection', (event) => {
-  //   logError(undefined, undefined, undefined, undefined, event)
-  // })
 
+  
   return (
     <ClientContext.Provider value={{ clientId, setClientId }}>
       <IonApp className={isDarkMode ? 'dark-theme' : 'light-theme'}>

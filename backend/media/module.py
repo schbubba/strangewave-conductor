@@ -95,4 +95,5 @@ class MediaModule(BaseService):
             return self._get_response(Status.SERVICE_UNAVAILABLE)
         
         # Delegate everything to MediaService which implements Swift's logic
+        # return await self.media_service.serve_media(request)
         return await self.media_service.serve_media(request)

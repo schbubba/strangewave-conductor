@@ -8,6 +8,8 @@ from backend.api.response_status import Status
 
 from typing import TYPE_CHECKING
 
+from backend.sse.sse_service import SSEService
+
 if TYPE_CHECKING:
     from backend.api.api_context import ApiContext
 
@@ -21,6 +23,7 @@ class BaseService:
         self.tasks = []
         self.services = []
         self._logger: logging.Logger | None = None
+        self.sse_service: SSEService = SSEService()
 
     # ----------------------------
     # Lifecycle / task management

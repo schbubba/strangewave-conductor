@@ -1,5 +1,7 @@
 export interface MediaItem {
     id: string;
+    uuid: string;
+    transcoded: boolean;
     deviceUUID: string;
     parentId: string;
     title: string;

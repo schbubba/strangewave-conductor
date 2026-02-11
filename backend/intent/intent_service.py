@@ -1,8 +1,6 @@
 import json
 import time
 from typing import Literal
-import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from backend.core.log_exceptions import log_exceptions
 from backend.api.api_context import ApiContext
@@ -13,6 +11,10 @@ from backend.core.context_generator import ContextList, ContextGenerator
 @log_exceptions
 class IntentService(BaseService):
     def __init__(self, context: ApiContext, device=None, warmup=False):
+        if context.enable_intent:
+            import torch
+            from transformers import AutoModelForCausalLM, AutoTokenizer
+            
         super().__init__(context)
         print(f"Model paths: {context.model_merged_path1}, {context.model_merged_path2}")
         self.warmup = warmup

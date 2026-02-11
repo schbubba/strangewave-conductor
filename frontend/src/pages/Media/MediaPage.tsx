@@ -1,212 +1,246 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { IonButton, IonIcon, IonContent, IonList, IonItem, IonLabel, IonImg, IonModal, useIonRouter, IonPage, IonCard, IonCardContent, IonText } from "@ionic/react";
-import { folderOutline, chevronBackOutline, chevronForwardOutline } from "ionicons/icons";
-import MediaServerHeader from '../../components/MediaServerHeader';
-import ResumeVideoModal from '../../components/Modal/ResumeVideoModal';
-import { MediaItem } from '../../types/MediaServer/MediaItem';
-import { VideoPlayer } from '../../components/VideoPlayer';
-import { useMediaServer } from '../../hooks/useMediaServer';
-
-import './MediaPage.css';
-import { useHistory, useParams } from 'react-router';
-import { DirectoryInfo } from '../../types/MediaServer/DirectoryInfo';
-import { useApi } from '../../hooks/useApi'
-
-const desktopLayoutStyle = {
-  display: 'flex',
-  height: '100%',
-  gap: '1rem',
-  padding: '1rem'
-};
-
-const mediaListStyle = {
-  flex: '0 0 400px',
-  overflowY: 'auto' as const,
-  transition: 'all 0.3s ease',
-  maxHeight: 'calc(100vh - 56px)', // Subtract header height
-  display: 'flex',
-  flexDirection: 'column' as const
-};
-
-const mediaListCollapsedStyle = {
-  flex: '0 0 0px',
-  overflowY: 'auto' as const,
-  overflow: 'hidden',
-  transition: 'all 0.3s ease',
-  maxHeight: 'calc(100vh - 56px)',
-  display: 'flex',
-  flexDirection: 'column' as const
-};
-
-const desktopPlayerStyle = {
-  flex: '1',
-  minWidth: 0
-};
-
-const collapseButtonStyle = {
-  position: 'absolute' as const,
-  left: '410px',
-  top: '50%',
-  transform: 'translateY(-50%)',
-  zIndex: 1000,
-  transition: 'left 0.3s ease'
-};
-
-const collapseButtonCollapsedStyle = {
-  position: 'absolute' as const,
-  left: '10px',
-  top: '50%',
-  transform: 'translateY(-50%)',
-  zIndex: 1000,
-  transition: 'left 0.3s ease'
-};
+import React, { useCallback, useEffect, useState } from 'react'
+import { 
+  IonButton, IonIcon, IonContent, IonList, IonItem, IonLabel, 
+  IonImg, IonModal, IonPage 
+} from "@ionic/react"
+import { folderOutline, chevronBackOutline, chevronForwardOutline, closeOutline } from "ionicons/icons"
+import MediaServerHeader from '../../components/MediaServerHeader'
+import ResumeVideoModal from '../../components/Modal/ResumeVideoModal'
+import { MediaItem } from '../../types/MediaServer/MediaItem'
+import { MediaPlayer } from '../../components/MediaPlayer/MediaPlayer'
+import { useMediaServer } from '../../hooks/useMediaServer'
+import RoundProgress from '../../components/RoundProgress/RoundProgress'
+import { useClient } from '../../domains/ClientContext'
+import useSSE from '../../hooks/useSSE'
+import { Actions } from '../../domains/sseService'
+import { useParams } from 'react-router'
+import './MediaPage.css'
 
 const MediaPage: React.FC = () => {
-  const [isListCollapsed, setIsListCollapsed] = useState(false);
-  const initializedRef = useRef(false);
-  const { deviceUUID, directoryId, itemId } = useParams<{ deviceUUID: string, directoryId: string, itemId?: string }>()
-
-
+  const { deviceUUID, directoryId } = useParams<{ deviceUUID: string, directoryId: string }>()
+  const { clientId } = useClient()
+  const { subscribe } = useSSE(clientId)
+  
   const {
     currentDirectory,
-    showVideo,
-    showResumeModal,
+    currentItem,
     selectedIndex,
-    videoPlayerRef,
+    showPlayer,
+    showProgress,
+    showResumeModal,
+    itemUUID,
+    playerRef,
+    setShowPlayer,
+    setShowProgress,
+    setShowResumeModal,
     handleItemClick,
-    handleBackClick,
-    handleCloseClick,
     handleMetadataLoaded,
-    handleVideoEnded,
-    handleVideoClose,
-    handleVideoTimeUpdate,
-    handleVideoPlay,
-    handleVideoPause,
-    handleVolumeChange,
-    handleRefresh,
+    handleEnded,
+    handleTimeUpdate,
+    handleClose,
     handleResume,
-    setCurrentDirectory,
-    browseDirectory,
-    setShowResumeModal
+    handleDownloadComplete,
+    handleRefresh,
+    handleBack,
+    handleCloseToHome
   } = useMediaServer(directoryId)
-const router = useHistory()
-const { logDebug } = useApi()
-  // Initialize directory
 
-  const isDesktop = (): boolean => {
-      const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(window.navigator.userAgent);
-      return !isMobile 
+  const [percentage, setPercentage] = useState('100')
+  const [isListCollapsed, setIsListCollapsed] = useState(false)
+
+  // SSE handling for download progress
+  const onSSEMessage = useCallback((message: any) => {
+    if (message?.type !== 'intent') return
+
+    if (message.action === 'download_progress') {
+      const raw = Number(message.data.progress)
+      if (!Number.isNaN(raw)) {
+        const normalized = raw <= 1 ? Math.round(raw * 100) : Math.round(raw)
+        setPercentage(normalized.toString())
+      }
+    }
+
+    if (message.action === 'download_status') {
+      const status = message.data.status
+      if (status === 'downloading') {
+        setShowProgress(true)
+        setShowPlayer(false)
+      }
+      if (status === 'ready') {
+        setShowProgress(false)
+        if (playerRef.current) {
+          const muted = playerRef.current.getMute()
+          const paused = playerRef.current.getPaused()
+
+          if (!muted) {
+            playerRef.current.setMute(true)
+          }
+
+          setShowPlayer(true)
+
+          playerRef.current.setMute(muted)
+
+          if (paused) {
+            playerRef.current.pause()
+          }
+        }
+        setShowPlayer(true)
+      }
+    }
+
+    if (message.action === 'download_complete') {
+      // Reload the full file now that transcoding is complete
+      handleDownloadComplete()
+    }
+  }, [setShowProgress, setShowPlayer, handleDownloadComplete])
+
+  useEffect(() => {
+    const unsubscribe = subscribe(onSSEMessage, { 
+      actions: ['download_progress', 'download_status', 'download_complete'] 
+    })
+    return () => unsubscribe?.()
+  }, [clientId, itemUUID, subscribe, onSSEMessage])
+
+  const isDesktop = () => {
+    return !/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+      window.navigator.userAgent
+    )
   }
 
-  const isSelected = (index: number) => {
-    return selectedIndex !== -1 && selectedIndex === index 
-  }
+  const renderProgressModal = () => (
+    <IonModal isOpen={showProgress}>
+      <div className="round-progress-container">
+        <RoundProgress progressPercentage={percentage} label="Preparing Video" />
+      </div>
+    </IonModal>
+  )
 
-  const renderPortalPlayer = () => {
-    if (!showVideo || isDesktop()) return null;
+  const renderMobilePlayer = () => {
+    if (!showPlayer || isDesktop() || !currentDirectory?.items || selectedIndex === -1) return null
 
     return (
-      <IonModal 
-      isOpen={true} onDidDismiss={ () => handleVideoClose()}>
-        {
-          <VideoPlayer
-            ref={videoPlayerRef}
-            items={currentDirectory?.items}
+      <IonModal isOpen={showPlayer} onDidDismiss={handleClose} className="mobile-player-modal">
+        <div className="mobile-player-container">
+          <IonButton 
+            className="mobile-close-btn" 
+            fill="clear" 
+            onClick={handleClose}
+          >
+            <IonIcon icon={chevronBackOutline} />
+            Close
+          </IonButton>
+          <MediaPlayer
+            ref={playerRef}
+            items={currentDirectory.items}
             selectedIndex={selectedIndex}
-            onClose={() => handleVideoClose()}
-            onMetadataLoaded={(event) => handleMetadataLoaded(event)}
-            onTimeUpdate={(event) => handleVideoTimeUpdate(event)}
-            onPause={(event) => handleVideoPause(event)}
-            onPlay={(event) => handleVideoPlay(event)}
-            onEnded={(event) => handleVideoEnded(event)}
-            onVolumeChange={(event) => handleVolumeChange(event)}
+            autoPlay={true}
+            onClose={handleClose}
+            onMetadataLoaded={handleMetadataLoaded}
+            onTimeUpdate={handleTimeUpdate}
+            onEnded={handleEnded}
           />
-        }
+        </div>
       </IonModal>
     )
-  }  
+  }
+
+  const renderDesktopPlayer = () => {
+    if (!isDesktop() || !currentDirectory?.items || selectedIndex === -1) return null
+
+    if (showProgress) {
+      return (
+        <div className="desktop-player-container">
+          <RoundProgress progressPercentage={percentage} label="Preparing Video" />
+        </div>
+      )
+    }
+
+    return (
+      <div className="desktop-player-container">
+        <MediaPlayer
+          ref={playerRef}
+          items={currentDirectory.items}
+          selectedIndex={selectedIndex}
+          autoPlay={true}
+          onClose={handleClose}
+          onMetadataLoaded={handleMetadataLoaded}
+          onTimeUpdate={handleTimeUpdate}
+          onEnded={handleEnded}
+        />
+      </div>
+    )
+  }
 
   return (
     <IonPage>
       <MediaServerHeader
         showResume={true}
-        onBack={() => { handleBackClick() }}
-        onClose={() => { handleCloseClick() }}
-        onRefresh={() => { handleRefresh() }}
+        onBack={handleBack}
+        onClose={handleCloseToHome}
+        onRefresh={handleRefresh}
         onResume={() => setShowResumeModal(true)}
         directory={currentDirectory}
         device={undefined}
         isLoading={false}
       />
-<IonContent  scrollY={!isDesktop()}>
-  <div style={isDesktop() ? desktopLayoutStyle : undefined}>
-    {isDesktop() && (
-      <IonButton
-        fill="clear"
-        style={isListCollapsed ? collapseButtonCollapsedStyle : collapseButtonStyle}
-        onClick={() => setIsListCollapsed(!isListCollapsed)}
-      >
-        <IonIcon icon={isListCollapsed ? chevronForwardOutline : chevronBackOutline} />
-      </IonButton>
-    )}
-    
-    <div style={isDesktop() ? (isListCollapsed ? mediaListCollapsedStyle : mediaListStyle) : undefined}>
-      <IonList className='ion-list'>
-        {currentDirectory?.items?.map((item: MediaItem, index: number) => (
-          <IonItem
-            key={item.id}
-            button
-            detail={false}
-            onClick={() => handleItemClick(index, item)}
-            className={isSelected(index) ? 'item-selected' : undefined}
-          >
-            {item.isDirectory ? (
-              <IonIcon
-                className="thumbnail-img64"
-                icon={folderOutline}
-                slot="start"
-                color="primary"
-              />
-            ) : (
-              <IonImg
-                className="thumbnail-img64"
-                src={item.thumbnailUrl || '/assets/default-thumbnail.png'}
-                slot="start"
-              />
-            )}
-            <IonLabel>{item.title}</IonLabel>
-          </IonItem>
-        ))}
-      </IonList>
-    </div>
 
-    {isDesktop() && selectedIndex !== -1 && (
-      <div style={desktopPlayerStyle}>
-        <VideoPlayer
-            ref={videoPlayerRef}
-            items={currentDirectory?.items}
-            selectedIndex={selectedIndex}
-            onClose={() => handleVideoClose()}
-            onMetadataLoaded={(event) => handleMetadataLoaded(event)}
-            onTimeUpdate={(event) => handleVideoTimeUpdate(event)}
-            onPause={(event) => handleVideoPause(event)}
-            onPlay={(event) => handleVideoPlay(event)}
-            onEnded={(event) => handleVideoEnded(event)}
-            onVolumeChange={(event) => handleVolumeChange(event)}
-        />
-      </div>
-    )}
-  </div>
-</IonContent>
+      <IonContent scrollY={!isDesktop()}>
+        <div className={isDesktop() ? 'desktop-layout' : undefined}>
+          {isDesktop() && (
+            <IonButton
+              fill="clear"
+              className={isListCollapsed ? 'collapse-btn collapsed' : 'collapse-btn'}
+              onClick={() => setIsListCollapsed(!isListCollapsed)}
+            >
+              <IonIcon icon={isListCollapsed ? chevronForwardOutline : chevronBackOutline} />
+            </IonButton>
+          )}
+
+          <div className={isDesktop() ? (isListCollapsed ? 'media-list collapsed' : 'media-list') : undefined}>
+            <IonList>
+              {currentDirectory?.items?.map((item: MediaItem) => (
+                <IonItem
+                  key={item.id}
+                  button
+                  detail={false}
+                  onClick={() => handleItemClick(item)}
+                  className={currentItem?.id === item.id ? 'item-selected' : undefined}
+                >
+                  {item.isDirectory ? (
+                    <IonIcon
+                      className="thumbnail-img64"
+                      icon={folderOutline}
+                      slot="start"
+                      color="primary"
+                    />
+                  ) : (
+                    <IonImg
+                      className="thumbnail-img64"
+                      src={item.thumbnailUrl || '/assets/default-thumbnail.png'}
+                      slot="start"
+                    />
+                  )}
+                  <IonLabel>{item.title}</IonLabel>
+                </IonItem>
+              ))}
+            </IonList>
+          </div>
+
+          {renderDesktopPlayer()}
+        </div>
+      </IonContent>
+
       <ResumeVideoModal
         isOpen={showResumeModal}
         deviceUID={deviceUUID}
-        onClose={() => { setShowResumeModal(false) }}
-        onItemClick={(videoTime) => handleResume(videoTime)}
+        onClose={() => setShowResumeModal(false)}
+        onItemClick={handleResume}
       />
-      {renderPortalPlayer()}
+      
+      {renderProgressModal()}
+      {renderMobilePlayer()}
     </IonPage>
-  );
-};
+  )
+}
 
-export default MediaPage;
+export default MediaPage
